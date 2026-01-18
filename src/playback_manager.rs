@@ -6,10 +6,9 @@ use std::rc::Rc;
 use std::time::{Duration, Instant};
 
 use rand::seq::SliceRandom;
-use rand::thread_rng;
 
 use log::{debug, trace};
-
+use rand::rng;
 use gelatin::window::Window;
 use gelatin::Display;
 
@@ -454,7 +453,7 @@ impl<P: Playback> ImgSequencePlayer<P> {
 				self.last_frame_change_time = Instant::now();
 				self.frametime_drift_offset = -nanos_til_next;
 			} else {
-				image_cache.process_prefetched(display).unwrap();
+				let _ = image_cache.process_prefetched(display);
 				const BUISY_WAIT_THRESHOLD: f32 = 0.8;
 				if elapsed_nanos > (frame_delta_time_nanos as f32 * BUISY_WAIT_THRESHOLD) as i64 {
 					// Just buisy wait if we are getting very close to the next frame swap
@@ -540,8 +539,7 @@ impl<P: Playback> ImgSequencePlayer<P> {
 			for i in 0..dir_len {
 				self.present_remaining.push(i);
 			}
-			let mut rng = thread_rng();
-			self.present_remaining.as_mut_slice().shuffle(&mut rng);
+			self.present_remaining.as_mut_slice().shuffle(&mut rng());
 			true
 		} else {
 			false

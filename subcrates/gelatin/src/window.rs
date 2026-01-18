@@ -20,11 +20,6 @@ use winit::{
 	window::{CursorIcon, Fullscreen, Icon, WindowAttributes, WindowId},
 };
 
-#[cfg(not(any(target_os = "macos", windows)))]
-use winit::platform::{
-	wayland::{EventLoopWindowTargetExtWayland, WindowBuilderExtWayland},
-	x11::WindowBuilderExtX11,
-};
 
 use std::{
 	cell::{Cell, RefCell, RefMut},
@@ -38,7 +33,8 @@ use std::{
 
 use cgmath::ortho;
 use derive_builder::Builder;
-
+use winit::platform::wayland::{ActiveEventLoopExtWayland, WindowAttributesExtWayland};
+use winit::platform::x11::WindowAttributesExtX11;
 use crate::shaders;
 use crate::{
 	application::Application,

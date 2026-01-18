@@ -508,16 +508,19 @@ pub fn get_config_and_cache_paths() -> (PathBuf, PathBuf) {
 		config_folder = project_dirs.config_dir().to_owned();
 		cache_folder = project_dirs.cache_dir().to_owned();
 	} else {
-		let exe_path = std::env::current_exe().unwrap();
-		let exe_folder = exe_path.parent().unwrap();
+		let exe_path = std::env::current_exe().expect("Failed to get current executable path");
+		let exe_folder = exe_path.parent().expect(&format!(
+			"Failed to get executable folder from exe path: {:?}",
+			exe_path
+		));
 		config_folder = exe_folder.to_owned();
 		cache_folder = exe_folder.to_owned();
 	}
 	if !config_folder.exists() {
-		std::fs::create_dir_all(&config_folder).unwrap();
+		std::fs::create_dir_all(&config_folder).expect(&format!("Failed to create config folder: {:?}", config_folder));
 	}
 	if !cache_folder.exists() {
-		std::fs::create_dir_all(&cache_folder).unwrap();
+		std::fs::create_dir_all(&cache_folder).expect(&format!("Failed to create cache folder: {:?}", cache_folder));
 	}
 
 	(config_folder.join("cfg.toml"), cache_folder.join("cache.toml"))

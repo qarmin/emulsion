@@ -12,7 +12,6 @@ use gelatin::image::{
 	codecs::{gif::GifDecoder, png::PngDecoder},
 	AnimationDecoder, ImageFormat,
 };
-use usvg::fontdb;
 
 #[derive(Debug, thiserror::Error)]
 #[error("error happened in the image_loader: {description}")]
@@ -161,10 +160,7 @@ pub fn load_svg(path: &std::path::Path) -> Result<image::RgbaImage> {
 			..Default::default()
 		};
 
-		let mut fontdb = fontdb::Database::new();
-		fontdb.load_system_fonts();
-
-		usvg::Tree::from_data(&svg_data, &opt, &fontdb)?
+		usvg::Tree::from_data(&svg_data, &opt)?
 	};
 	let width = rtree.size().width();
 	let height = rtree.size().height();
